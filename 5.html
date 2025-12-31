@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SOMNATH_PRIME // 2026</title>
+    <style>
+        :root { --neon: #00ff41; --bg: #050805; --accent: #ffffff; }
+        
+        * { box-sizing: border-box; cursor: crosshair; }
+        
+        body, html { 
+            margin: 0; padding: 0; width: 100%; height: 100%;
+            background-color: var(--bg); color: var(--neon);
+            font-family: 'Courier New', Courier, monospace;
+            overflow: hidden; display: flex; justify-content: center; align-items: center;
+        }
+
+        /* Matrix Background Layer */
+        canvas { position: absolute; top: 0; left: 0; z-index: 1; opacity: 0.2; transition: opacity 2s; }
+
+        /* CRT Overlay Scanline */
+        .scanlines {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.2) 50%), 
+                        linear-gradient(90deg, rgba(255, 0, 0, 0.05), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.05));
+            background-size: 100% 4px, 3px 100%; z-index: 50; pointer-events: none;
+        }
+
+        #terminal {
+            position: relative; z-index: 100;
+            width: 95%; max-width: 800px; height: 550px;
+            background: rgba(0, 10, 0, 0.9);
+            border: 1px solid var(--neon);
+            box-shadow: 0 0 50px rgba(0, 255, 65, 0.2), inset 0 0 20px rgba(0,0,0,1);
+            display: flex; flex-direction: column;
+        }
+
+        .header-bar {
+            padding: 10px 20px; background: var(--neon); color: #000;
+            display: flex; justify-content: space-between; font-weight: 900; font-size: 0.8rem;
+        }
+
+        #content {
+            flex-grow: 1; padding: 30px; overflow-y: auto; scrollbar-width: none;
+        }
+        #content::-webkit-scrollbar { display: none; }
+
+        .log-line { margin-bottom: 8px; font-size: 1rem; letter-spacing: 1px; }
+        .progress-bar { color: var(--accent); background: rgba(0, 255, 65, 0.1); display: inline-block; margin-left: 10px; }
+
+        /* UI Interaction */
+        .input-area {
+            padding: 30px; border-top: 1px solid rgba(0, 255, 65, 0.2);
+            display: flex; flex-direction: column; align-items: center; gap: 20px;
+        }
+
+        input {
+            background: transparent; border: 1px solid var(--neon);
+            color: var(--accent); padding: 15px; width: 100%; max-width: 400px;
+            text-align: center; font-size: 1.2rem; outline: none;
+            transition: box-shadow 0.3s;
+        }
+        input:focus { box-shadow: 0 0 15px var(--neon); }
+
+        button {
+            background: var(--neon); color: #000; border: none;
+            padding: 15px 40px; font-weight: 900; font-size: 1rem;
+            cursor: pointer; clip-path: polygon(10% 0, 100% 0, 90% 100%, 0% 100%);
+            transition: 0.3s;
+        }
+        button:hover { background: var(--accent); box-shadow: 0 0 20px var(--accent); transform: scale(1.05); }
+
+        /* Impressive Finish */
+        .reveal-container { text-align: center; animation: emerge 1s ease-out; }
+        @keyframes emerge { from { opacity: 0; transform: translateY(30px); } }
+
+        .big-text {
+            font-size: 3rem; font-weight: 900; color: #fff;
+            text-shadow: 0 0 20px var(--neon), 0 0 40px var(--neon);
+            margin: 20px 0;
+        }
+
+        .somnath-seal {
+            background: var(--neon); color: #000; padding: 10px 40px;
+            display: inline-block; font-weight: 900; letter-spacing: 8px;
+            box-shadow: 0 0 30px var(--neon); position: relative;
+        }
+
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+    <div class="scanlines"></div>
+    <canvas id="matrix"></canvas>
+
+    <div id="terminal">
+        <div class="header-bar">
+            <span>TERMINAL ID: SOMNATH_OS_v4.2</span>
+            <span>ENCRYPTED_SESSION: ACTIVE</span>
+        </div>
+        
+        <div id="content">
+            <div class="log-line">> INITIALIZING BIOMETRIC SCANNER...</div>
+            <div id="logs"></div>
+        </div>
+
+        <div class="input-area" id="ui">
+            <input type="text" id="userName" placeholder="PROVIDE USER IDENTIFICATION" autocomplete="off">
+            <button onclick="startSequence()">AUTHORIZE LOGIN</button>
+        </div>
+    </div>
+
+    <script>
+        const SENDER = "SOMNATH";
+        const canvas = document.getElementById('matrix');
+        const ctx = canvas.getContext('2d');
+        
+        // Background Matrix Animation
+        canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+        const columns = canvas.width / 20;
+        const drops = Array(Math.floor(columns)).fill(1);
+
+        function drawMatrix() {
+            ctx.fillStyle = "rgba(0, 0, 0, 0.05)"; ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = "#0F0"; ctx.font = "15px monospace";
+            drops.forEach((y, i) => {
+                const text = String.fromCharCode(0x30A0 + Math.random() * 96);
+                ctx.fillText(text, i * 20, y * 20);
+                if (y * 20 > canvas.height && Math.random() > 0.975) drops[i] = 0;
+                drops[i]++;
+            });
+        }
+        let matrixInt = setInterval(drawMatrix, 50);
+
+        async function typeLog(text, isProgress = false) {
+            const logs = document.getElementById('logs');
+            const content = document.getElementById('content');
+            const div = document.createElement('div');
+            div.className = 'log-line';
+            div.innerHTML = `> ${text}`;
+            logs.appendChild(div);
+            
+            if(isProgress) {
+                const bar = document.createElement('span');
+                bar.className = 'progress-bar';
+                div.appendChild(bar);
+                for(let i=0; i<=10; i++) {
+                    bar.textContent = '[' + '#'.repeat(i) + '.'.repeat(10-i) + ']';
+                    await new Promise(r => setTimeout(r, 50));
+                }
+                div.innerHTML += ' [SUCCESS]';
+            }
+            content.scrollTop = content.scrollHeight;
+        }
+
+        async function startSequence() {
+            const name = document.getElementById('userName').value.trim().toUpperCase();
+            if (!name) return;
+
+            document.getElementById('ui').classList.add('hidden');
+            
+            await typeLog(`SCANNING BIOMETRICS FOR: ${name}...`, true);
+            await new Promise(r => setTimeout(r, 600));
+            await typeLog("DECODING 2025 LEGACY DATA...");
+            await typeLog("PURGING SYSTEM_STRESS.LOG", true);
+            await typeLog("UPLOADING 'SUCCESS_V1' TO LOCAL STORAGE...");
+            await typeLog("ALLOCATING 365 DAYS OF UNINTERRUPTED JOY...");
+            await typeLog("BYPASSING UNIVERSAL_LIMITATIONS...", true);
+            await typeLog("ESTABLISHING 2026 PROTOCOL CONNECTION...");
+            
+            // Speed up matrix for climax
+            clearInterval(matrixInt);
+            matrixInt = setInterval(drawMatrix, 20);
+            document.getElementById('matrix').style.opacity = "0.5";
+
+            setTimeout(() => {
+                document.getElementById('logs').innerHTML = `
+                    <div class="reveal-container">
+                        <div style="font-size: 0.8rem; opacity: 0.5;">DECRYPTION COMPLETE</div>
+                        <div class="big-text">HAPPY NEW YEAR, ${name}!</div>
+                        <div style="margin-bottom: 30px; letter-spacing: 2px;">YOUR 2026 ACCESS IS GRANTED</div>
+                        <div class="somnath-seal">SYSTEM BY ${SENDER}</div>
+                        <div style="margin-top: 25px; font-size: 0.6rem; color: #fff; opacity: 0.4;">
+                            MD5: 2026-JOY-HASH-PROSPERITY
+                        </div>
+                    </div>
+                `;
+            }, 1000);
+        }
+    </script>
+</body>
+</html>
